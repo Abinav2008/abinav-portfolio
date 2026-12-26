@@ -145,27 +145,56 @@
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  /* ---------- Monogram: scattered data points form "AM" ---------- */
+  /* ---------- Portrait: neon glow that follows the cursor ---------- */
+  const portrait = document.querySelector(".portrait");
+  if (portrait) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const REST_X = 50, REST_Y = 45;
+    let tx = REST_X, ty = REST_Y, tg = 0;   /* target: x %, y %, glow 0 to 1 */
+    let cx = REST_X, cy = REST_Y, cg = 0;   /* current values shown on screen */
+    let frame = 0, hideTimer = 0;
 
-/* Interactive glow for real portrait */
-const portrait = document.querySelector(".portrait");
+    function paint() {
+      frame = 0;
+      const k = reduced.matches ? 1 : 0.2;  /* easing speed */
+      cx += (tx - cx) * k;
+      cy += (ty - cy) * k;
+      cg += (tg - cg) * k;
+      const settled = Math.abs(tx - cx) + Math.abs(ty - cy) < 0.05 && Math.abs(tg - cg) < 0.005;
+      if (settled) { cx = tx; cy = ty; cg = tg; }
+      portrait.style.setProperty("--mx", cx.toFixed(2) + "%");
+      portrait.style.setProperty("--my", cy.toFixed(2) + "%");
+      portrait.style.setProperty("--glow", cg.toFixed(3));
+      if (!settled) frame = requestAnimationFrame(paint);  /* stops when settled, saving battery */
+    }
 
-if (portrait) {
-  portrait.addEventListener("pointermove", function (event) {
-    const rect = portrait.getBoundingClientRect();
+    function wake() { if (!frame) frame = requestAnimationFrame(paint); }
 
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    function aim(event) {
+      const box = portrait.getBoundingClientRect();
+      tx = ((event.clientX - box.left) / box.width) * 100;
+      ty = ((event.clientY - box.top) / box.height) * 100;
+      tg = 1;
+      clearTimeout(hideTimer);
+      wake();
+    }
 
-    portrait.style.setProperty("--mouse-x", x + "%");
-    portrait.style.setProperty("--mouse-y", y + "%");
-    portrait.classList.add("glowing");
-  });
+    function release(event) {
+      clearTimeout(hideTimer);
+      /* On touch screens the light lingers briefly after the finger lifts */
+      hideTimer = setTimeout(function () {
+        tx = REST_X; ty = REST_Y; tg = 0;
+        wake();
+      }, event.pointerType === "touch" ? 700 : 0);
+    }
 
-  portrait.addEventListener("pointerleave", function () {
-    portrait.classList.remove("glowing");
-    portrait.style.setProperty("--mouse-x", "50%");
-    portrait.style.setProperty("--mouse-y", "50%");
-  });
-}
-
+    portrait.addEventListener("pointerenter", aim);
+    portrait.addEventListener("pointerdown", aim);
+    portrait.addEventListener("pointermove", aim);
+    portrait.addEventListener("pointerleave", release);
+    portrait.addEventListener("pointercancel", release);
+    portrait.addEventListener("pointerup", function (event) {
+      if (event.pointerType === "touch") release(event);
+    });
+  }
+})();

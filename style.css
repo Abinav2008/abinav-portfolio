@@ -527,3 +527,43 @@ h2 {
     drop-shadow(0 0 20px rgba(182, 255, 0, 0.55));
   transform: scale(1.025);
 }
+
+/* Cursor Following Glow */
+.portrait {
+  position: relative;
+  isolation: isolate;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+}
+
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--mouse-x) var(--mouse-y),
+    rgba(18, 97, 255, 0.65),
+    rgba(182, 255, 0, 0.4) 25%,
+    transparent 65%
+  );
+  transition: opacity 0.2s ease;
+}
+
+.portrait.glowing::before {
+  opacity: 1;
+}
+
+.portrait img {
+  position: relative;
+  z-index: 1;
+  transition: filter 0.2s ease;
+}
+
+.portrait.glowing img {
+  filter:
+    drop-shadow(0 0 12px #1261FF)
+    drop-shadow(0 0 20px #B6FF00);
+}

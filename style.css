@@ -447,3 +447,37 @@ h2 {
 @media (max-width: 800px) {
   .portrait { order: -1; justify-self: center; max-width: min(18rem, 75vw); }
 }
+/* Interactive cursor glow around profile photo */
+.monogram {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  background: radial-gradient(
+    circle at var(--mouse-x) var(--mouse-y),
+    rgba(18, 97, 255, 0.35),
+    rgba(182, 255, 0, 0.16) 25%,
+    transparent 65%
+  );
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  transition: background 0.15s ease;
+}
+
+/* Remove old circular logo rings */
+.monogram::before,
+.monogram::after {
+  display: none;
+}
+
+.monogram-image {
+  position: relative;
+  z-index: 1;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.monogram:hover .monogram-image {
+  filter:
+    drop-shadow(0 0 10px rgba(18, 97, 255, 0.8))
+    drop-shadow(0 0 20px rgba(182, 255, 0, 0.55));
+  transform: scale(1.025);
+}

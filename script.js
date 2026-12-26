@@ -146,140 +146,26 @@
   document.getElementById("year").textContent = new Date().getFullYear();
 
   /* ---------- Monogram: scattered data points form "AM" ---------- */
-  const canvas = document.getElementById("monogram-canvas");
-  const ctx = canvas && canvas.getContext && canvas.getContext("2d");
-  if (!ctx) return;
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const pointer = { x: -9999, y: -9999 };
-  let points = [];
-  let size = 0;
-  let frame = 0;
-
-  function build() {
-    const next = Math.round(canvas.clientWidth);
-    if (!next || next === size) return;
-    size = next;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = canvas.height = size * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-    /* Draw the initials off screen, then sample their pixels */
-    const off = document.createElement("canvas");
-    off.width = off.height = size;
-    const o = off.getContext("2d", { willReadFrequently: true });
-    o.font = size * 0.38 + 'px Marcellus, Georgia, serif';
-    o.textAlign = "center";
-    o.textBaseline = "middle";
-    o.fillText("AM", size / 2, size / 2);
-    const data = o.getImageData(0, 0, size, size).data;
-    const gap = Math.max(3, Math.round(size / 100));
-
-    points = [];
-    for (let y = 0; y < size; y += gap) {
-      for (let x = 0; x < size; x += gap) {
-        if (data[(y * size + x) * 4 + 3] > 128) {
-          const angle = Math.random() * Math.PI * 2;
-          const radius = Math.sqrt(Math.random()) * size * 0.46;
-          points.push({
-            tx: x, ty: y,
-            x: reduced.matches ? x : size / 2 + Math.cos(angle) * radius,
-            y: reduced.matches ? y : size / 2 + Math.sin(angle) * radius,
-            speed: 0.025 + Math.random() * 0.045,
-            r: gap * (0.24 + Math.random() * 0.16),
-            color: Math.random() > 0.75 ? "#f3dfa2" : "#d4af5f"
-          });
-        }
-      }
-    }
-    canvas.parentElement.classList.add("ready");
-    wake();
-  }
-
-  /* The loop stops once the points settle, which saves battery */
-  function draw() {
-    frame = 0;
-    let moving = false;
-    ctx.clearRect(0, 0, size, size);
-    points.forEach(function (p) {
-      let goalX = p.tx;
-      let goalY = p.ty;
-      const dx = p.tx - pointer.x;
-      const dy = p.ty - pointer.y;
-      const distance = Math.hypot(dx, dy);
-      if (distance < 60 && distance > 0) {
-        goalX += (dx / distance) * (60 - distance) * 0.6;
-        goalY += (dy / distance) * (60 - distance) * 0.6;
-      }
-      p.x += (goalX - p.x) * (reduced.matches ? 1 : p.speed);
-      p.y += (goalY - p.y) * (reduced.matches ? 1 : p.speed);
-      if (Math.abs(goalX - p.x) + Math.abs(goalY - p.y) > 0.2) moving = true;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    if (moving) wake();
-  }
-
-  function wake() { if (!frame) frame = requestAnimationFrame(draw); }
-
-  canvas.addEventListener("pointermove", function (event) {
-    if (reduced.matches) return;
-    const box = canvas.getBoundingClientRect();
-    pointer.x = event.clientX - box.left;
-    pointer.y = event.clientY - box.top;
-    wake();
-  });
-  ["pointerleave", "pointercancel", "pointerup"].forEach(function (type) {
-    canvas.addEventListener(type, function () { pointer.x = pointer.y = -9999; wake(); });
-  });
-
-  let resizeTimer;
-  window.addEventListener("resize", function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(build, 200);
-  });
-
-  /* Wait briefly for the web font, but never block on it */
-  const fontReady = document.fonts ? document.fonts.load("100px Marcellus").catch(function () {}) : Promise.resolve();
-  Promise.race([fontReady, new Promise(function (done) { setTimeout(done, 1200); })]).then(build);
-})();
-// Cursor-following glow effect
-const portrait = document.querySelector(".monogram");
-
-if (portrait) {
-  portrait.addEventListener("pointermove", (e) => {
-    const rect = portrait.getBoundingClientRect();
-
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-
-    portrait.style.setProperty("--mouse-x", `${x}%`);
-    portrait.style.setProperty("--mouse-y", `${y}%`);
-  });
-
-  portrait.addEventListener("pointerleave", () => {
-    portrait.style.setProperty("--mouse-x", "50%");
-    portrait.style.setProperty("--mouse-y", "50%");
-  });
-}
-// Interactive cursor glow on real portrait
+/* Interactive glow for real portrait */
 const portrait = document.querySelector(".portrait");
 
 if (portrait) {
-  portrait.addEventListener("pointermove", (event) => {
+  portrait.addEventListener("pointermove", function (event) {
     const rect = portrait.getBoundingClientRect();
 
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
 
-    portrait.style.setProperty("--mouse-x", `${x}%`);
-    portrait.style.setProperty("--mouse-y", `${y}%`);
+    portrait.style.setProperty("--mouse-x", x + "%");
+    portrait.style.setProperty("--mouse-y", y + "%");
+    portrait.classList.add("glowing");
   });
 
-  portrait.addEventListener("pointerleave", () => {
+  portrait.addEventListener("pointerleave", function () {
+    portrait.classList.remove("glowing");
     portrait.style.setProperty("--mouse-x", "50%");
     portrait.style.setProperty("--mouse-y", "50%");
   });
 }
+

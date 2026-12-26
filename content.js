@@ -53,5 +53,8 @@ const portfolioContent = {
      Example:
      { label: "GitHub", url: "https://github.com/your-real-username" }
   */
-  socials: []
+   socials: [
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/abinav-m-9ba697454" },
+    { label: "Instagram", url: "https://www.instagram.com/__abixv__01" }
+  ]
 };

@@ -264,3 +264,22 @@ if (portrait) {
     portrait.style.setProperty("--mouse-y", "50%");
   });
 }
+// Interactive cursor glow on real portrait
+const portrait = document.querySelector(".portrait");
+
+if (portrait) {
+  portrait.addEventListener("pointermove", (event) => {
+    const rect = portrait.getBoundingClientRect();
+
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+    portrait.style.setProperty("--mouse-x", `${x}%`);
+    portrait.style.setProperty("--mouse-y", `${y}%`);
+  });
+
+  portrait.addEventListener("pointerleave", () => {
+    portrait.style.setProperty("--mouse-x", "50%");
+    portrait.style.setProperty("--mouse-y", "50%");
+  });
+}

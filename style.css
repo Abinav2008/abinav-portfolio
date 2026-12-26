@@ -436,3 +436,14 @@ h2 {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   }
     
+
+/* ---------- Portrait ---------- */
+.portrait { justify-self: end; width: 100%; max-width: 30rem; }
+.portrait img {
+  display: block; width: 100%; height: auto;
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 74%, transparent 100%);
+}
+@media (max-width: 800px) {
+  .portrait { order: -1; justify-self: center; max-width: min(18rem, 75vw); }
+}

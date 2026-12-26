@@ -147,7 +147,7 @@
 
   /* ---------- Monogram: scattered data points form "AM" ---------- */
   const canvas = document.getElementById("monogram-canvas");
-  const ctx = canvas.getContext && canvas.getContext("2d");
+  const ctx = canvas && canvas.getContext && canvas.getContext("2d");
   if (!ctx) return;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");

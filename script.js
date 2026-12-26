@@ -245,3 +245,22 @@
   const fontReady = document.fonts ? document.fonts.load("100px Marcellus").catch(function () {}) : Promise.resolve();
   Promise.race([fontReady, new Promise(function (done) { setTimeout(done, 1200); })]).then(build);
 })();
+// Cursor-following glow effect
+const portrait = document.querySelector(".monogram");
+
+if (portrait) {
+  portrait.addEventListener("pointermove", (e) => {
+    const rect = portrait.getBoundingClientRect();
+
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+    portrait.style.setProperty("--mouse-x", `${x}%`);
+    portrait.style.setProperty("--mouse-y", `${y}%`);
+  });
+
+  portrait.addEventListener("pointerleave", () => {
+    portrait.style.setProperty("--mouse-x", "50%");
+    portrait.style.setProperty("--mouse-y", "50%");
+  });
+}

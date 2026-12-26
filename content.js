@@ -31,7 +31,11 @@ const portfolioContent = {
      Example:
      { title: "Degree or course", meta: "Institution, years", description: "" }
   */
-  education: [],
+  education: [  {
+    title: "B.Tech Artificial Intelligence and Data Science",
+    meta: "Ramco Institute of Technology, 2nd year",
+    description: ""
+  }],
 
   /* ACHIEVEMENTS and certificates
      Example:
